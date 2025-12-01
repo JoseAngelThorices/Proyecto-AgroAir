@@ -1,0 +1,51 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+/* ===== LAYOUT BASE DE LA PÁGINA ===== */
+.sensors-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  padding: 16px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+  overflow-x: hidden;
+}
+
+.sensors-view-content {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.sensors-content { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+/* Accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+  .sensors-view * { animation: none !important; transition: none !important; }
+}
+
+/* Fondo fijo suave */
+.sensors-view::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  z-index: -1;
+}
+
+/* Padding responsive del contenedor principal */
+@media (min-width: 768px) { .sensors-view { padding: 24px; } }
+@media (min-width: 1200px){ .sensors-view { padding: 20px; } }
+@media (max-width: 767px) { .sensors-view { padding: 15px; } }
+
+/* Pequeña animación de entrada opcional */
+@keyframes contentFadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

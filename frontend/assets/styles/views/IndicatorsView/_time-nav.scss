@@ -1,0 +1,131 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+/* ===== HEADER DE NAVEGACIÓN TEMPORAL ===== */
+
+.time-navigation-header {
+  display: flex;
+  margin-bottom: 20px;
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e2e8f0;
+  overflow: visible !important;
+  overflow-y: visible !important;
+  overflow-x: visible !important;
+}
+
+.time-navigation-header::-webkit-scrollbar {
+  display: none;
+}
+
+/* Botones de navegación temporal */
+.nav-button {
+  min-width: 10px;
+}
+
+.nav-button button {
+  width: 100%;
+  padding: 10px 30px;
+  font-size: 0.95em;
+  font-weight: 600;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  font-family: inherit;
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-button button:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  opacity: 0.9;
+}
+
+.nav-button button.active {
+  background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+  box-shadow: 0 4px 12px rgba(30, 64, 175, 0.45);
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.nav-button button.active:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(30, 64, 175, 0.55);
+}
+
+/* Ajuste final para que tenga tono de card de página */
+.time-navigation-header {
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ================== ESTILOS UNIFICADOS DE TABLA (MÓVIL + ESCRITORIO) ================== */
+
+.irrigation-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.08);
+  overflow: hidden;
+  margin-top: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  text-align: center;
+}
+
+.irrigation-table th {
+  background: #f8fafc;
+  color: #1e293b;
+  font-weight: 600;
+  padding: 10px 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.irrigation-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.irrigation-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Imágenes (iconos de sol/lluvia) centradas y con fondo suave */
+.irrigation-table img {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  padding: 3px;
+}
+
+/* Total destacado */
+.irrigation-table tfoot td {
+  font-weight: 600;
+  background: #f8fafc;
+}
+
+/* ================== AJUSTES RESPONSIVOS ================== */
+
+/* En pantallas pequeñas, que el texto no se salga */
+@media (max-width: 767.98px) {
+  .irrigation-table {
+    font-size: 13px;
+  }
+  .irrigation-table img {
+    width: 24px;
+    height: 24px;
+  }
+}

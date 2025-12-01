@@ -1,0 +1,33 @@
+@use '../base/variables' as *;
+// Light theme styles
+
+:root {
+  // Light theme colors
+ 
+  --secondary-color: #{$secondary-color};
+  --success-color: #{$success-color};
+  --warning-color: #{$warning-color};
+  --danger-color: #{$danger-color};
+  --info-color: #{$info-color};
+  --light-color: #{$light-color};
+  --dark-color: #{$dark-color};
+
+  // Background colors
+  --body-bg: #fff;
+  --surface-bg: #f8f9fa;
+  --card-bg: #fff;
+  --header-bg: #fff;
+
+  // Text colors
+  --text-primary: #{$dark-color};
+  --text-secondary: #{$secondary-color};
+  --text-muted: #6c757d;
+
+  // Border colors
+  --border-color: #dee2e6;
+  --border-light: #f8f9fa;
+
+  // Shadow
+  --shadow: #{$box-shadow};
+  --shadow-lg: #{$box-shadow-lg};
+}

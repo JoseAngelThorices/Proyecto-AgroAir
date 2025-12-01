@@ -1,0 +1,74 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+/* ===== THEME & LAYOUT BASE (WHITE + RED) ===== */
+:root{
+  --aa-red: #e22e27;
+  --aa-red-700: #c5221b;
+  --aa-bg: #ffffff;            /* fondo blanco */
+  --aa-bg-soft: #ffffff;
+  --aa-card: rgba(255,255,255,0.92);
+  --aa-stroke: #e9edf5;
+  --aa-text: #0f172a;          /* texto gris muy oscuro (no negro puro) */
+  --aa-muted: #6b7280;
+  --radius-lg: 18px;
+  --radius-sm: 12px;
+  --shadow-xl: 0 30px 80px rgba(16,24,40,.12);
+  --shadow-md: 0 12px 34px rgba(16,24,40,.08);
+}
+
+.login-page{
+  position: relative;
+  min-height: 100vh;
+  /* La imagen viene desde el template: :style="{'--login-bg': `url(... )`}" */
+  background:
+    var(--login-bg) center / cover no-repeat, /* capa inferior: la foto */
+    radial-gradient(900px 420px at 120% -10%, rgba(226,46,39,.06), transparent 60%),
+    radial-gradient(1100px 600px at -20% 110%, rgba(226,46,39,.05), transparent 65%),
+    #fff; /* fallback */
+  color: var(--aa-text);
+}
+
+.login-section{
+  min-height:100vh;
+  display:grid;
+  grid-template-rows: auto 1fr;
+  align-items:start;
+}
+
+/* patrón muy sutil en el fondo (ligero) */
+.login-section::after{
+  content:"";
+  position:fixed; inset:0; pointer-events:none; opacity:.15;
+  background-image: radial-gradient(rgba(2,6,23,.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(60% 60% at 50% 18%, #000 40%, transparent 100%);
+}
+
+/* === Altura de la barra roja (usa el mismo valor que .duotone) === */
+:root {
+  --hero-h: clamp(250px, 25vh, 250px);
+}
+
+/* === Fondo + capa blanca arriba para tapar la imagen bajo la barra === */
+.login-page {
+  position: relative;     /* crea contexto para ::before */
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  background-color: #fff; /* fallback sólido */
+}
+
+/* Cubre de blanco desde arriba hasta el final de la barra roja */
+.login-page::before{
+  content:"";
+  position: fixed;
+  top:0; left:0; right:0;
+  height: var(--hero-h);
+  background:#fff;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* Asegura que el contenido quede por encima de la capa blanca */
+.login-section{ position: relative; z-index: 1; }

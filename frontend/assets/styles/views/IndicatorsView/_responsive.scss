@@ -1,0 +1,249 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+/* ===== Responsive avisos no-data-warning ===== */
+@media (max-width: 768px) {
+  .no-data-warning {
+    margin: 24px 12px;
+    padding: 20px;
+  }
+
+  .warning-icon {
+    font-size: 2.5em;
+  }
+
+  .warning-title {
+    font-size: 1.2em;
+  }
+
+  .warning-message {
+    font-size: 1em;
+  }
+
+  /* Página de indicadores móvil */
+  .indicators-page {
+    padding: 15px;
+    min-height: fit-content;
+  }
+
+  .time-navigation-header {
+    padding: 5px 15px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+  }
+
+  .nav-button {
+    flex: 1;
+    min-width: 0;
+  }
+  
+
+  .nav-button button {
+    padding: 8px 4px;
+    font-size: 0.75em;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+
+  .floating-help-button {
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+
+  .indicators-content {
+    padding: 16px;
+    border-radius: 12px;
+    min-height: fit-content;
+    background: #fff;
+  }
+
+  /* Solo fincas no premium: height fijo */
+  .indicators-content.not-premium {
+    height: auto !important;
+    min-height: 600px !important;
+    max-height: none !important;
+  }
+
+  /* En móviles sí permitimos scroll interno */
+  .indicators-page *,
+  .indicators-content *,
+  .time-navigation-header *,
+  .loading-state *,
+  .no-data-state * {
+    overflow: auto;
+    overflow-y: auto;
+    overflow-x: auto;
+    max-height: none;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .nav-button button {
+    padding: 6px 2px;
+    letter-spacing: -0.02em;
+  }
+
+  .floating-help-button {
+    top: 6px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav-button button {
+    padding: 5px 1px;
+    font-size: 0.6em;
+    letter-spacing: -0.03em;
+  }
+
+  .floating-help-button {
+    top: 5px;
+    right: 5px;
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+}
+
+/* ===== Responsive tablet & desktop para IndicatorsPage ===== */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .indicators-page {
+    padding: 20px;
+    max-width: 950px;
+    margin: 0 auto;
+  }
+
+  .time-navigation-header {
+    margin-bottom: 24px;
+  }
+
+  .indicators-content {
+    padding: 24px;
+  }
+}
+
+@media (min-width: 1025px) {
+  .indicators-page {
+    max-width: 1200px;
+    margin: 20px auto 20px auto;
+    padding: 24px;
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08), 0 6px 15px rgba(0, 0, 0, 0.08);
+    border: 1px solid #cbd5e1;
+  }
+
+  .indicators-content {
+    padding: 25px 35px;
+  }
+}
+
+/* ===== Breakpoints riego/gauges ===== */
+/* Tablet compacta */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .gauge-container {
+    gap: 12px !important;
+  }
+
+  .gauge-item {
+    min-height: 180px !important;
+    padding: 14px !important;
+  }
+
+  .chart-container {
+    min-height: 150px !important;
+    padding: 0px !important;
+  }
+
+  .section-header {
+    margin-bottom: 12px !important;
+  }
+}
+
+/* Desktop/portátil: dos tarjetas en fila */
+@media (min-width: 1025px) {
+  .gauge-container {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .gauge-item {
+    flex: 1 1 0%;
+    min-height: 160px;
+  }
+}
+
+/* Muy estrechos (≤380px) */
+@media (max-width: 380px) {
+  .chart-container {
+    min-height: 160px !important;
+  }
+
+  .chart-container > div {
+    height: 125px !important;
+  }
+}
+
+/* ===== Responsive tabla desktop y mobile-table ===== */
+@media (max-width: 420px) {
+  .table-area :deep(.el-table th),
+  .table-area :deep(.el-table td) {
+    padding: 8px 6px !important;
+    font-size: 0.86rem !important;
+  }
+
+  .table-area :deep(.el-table .col-ecielo .cell img),
+  .table-area :deep(.el-table .col-esoleado .cell img) {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .mobile-header {
+    font-size: 0.8rem;
+    padding: 8px 4px;
+  }
+
+  .mobile-row {
+    padding: 6px 4px;
+    font-size: 0.85rem;
+  }
+
+  .mobile-row img.icon-ecielo,
+  .mobile-row img.icon-sol {
+    width: 32px;
+    height: 32px;
+  }
+
+  .mobile-header .col-fecha,
+  .mobile-row .col-fecha { flex-basis: 70px; }
+
+  .mobile-header .col-meteo,
+  .mobile-row .col-meteo { flex-basis: 50px; }
+
+  .mobile-header .col-riego-min,
+  .mobile-row .col-riego-min { flex-basis: 65px; }
+
+  .mobile-header .col-sol,
+  .mobile-row .col-sol { flex-basis: 45px; }
+
+  .mobile-header .col-riego-max,
+  .mobile-row .col-riego-max { flex-basis: 75px; }
+}
+
+/* Ajustes para tablets (tabla) */
+@media (min-width: 421px) and (max-width: 768px) {
+  .table-area :deep(.el-table th),
+  .table-area :deep(.el-table td) {
+    padding: 10px 8px !important;
+  }
+}

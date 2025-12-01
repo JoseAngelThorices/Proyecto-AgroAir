@@ -1,0 +1,154 @@
+
+/* ================= FOOTER ================= */
+//mantener icono dentro del password de ver y no ver la contraseña
+.password-group {
+  position: relative;
+}
+
+.toggle-pass {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+}
+
+$footer-height: 85px !default;
+$footer-z: 1500 !default;
+
+footer.site-footer {
+  position: fixed;
+  left: 0; 
+  right: 0; 
+  bottom: 0;
+  height: var(--footer-h);
+  z-index: $footer-z;
+  width: 100%;
+  background: linear-gradient(to top, #df4632, #cf8274);
+  box-shadow: 0 -3px 12px rgba(0,0,0,.18);
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 clamp(10px, 3vw, 32px);
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+footer.site-footer nav.navbar {
+  flex: 1;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 100%;              
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0; 
+  box-shadow: none;
+}
+
+footer.site-footer .nav {
+  display: flex;
+  flex-wrap: nowrap;              
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0; 
+  padding: 0;
+  list-style: none;
+  gap: clamp(16px, 3vw, 48px);
+}
+
+footer.site-footer .nav-item {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+}
+
+footer.site-footer .nav-link {
+  display: flex;
+  flex-direction: column;        
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: clamp(12px, 1.4vw, 14px);
+  color: #fff;
+  transition: color .2s ease;
+
+  &.router-link-active { color: #fff; }
+  &.disabled-link { pointer-events: none; color: rgba(255,255,255,.45); }
+}
+
+footer.site-footer .footer-icon-link {
+  display: flex;
+  flex-direction: column;        
+  align-items: center;
+  justify-content: center;
+  gap: 3px;                       
+}
+
+footer.site-footer .footer-icon {
+  width: clamp(32px, 2.2vw, 28px);
+  height: clamp(32px, 2.2vw, 28px);
+  object-fit: contain;
+  filter: brightness(0) invert(1); 
+}
+
+footer.site-footer .footer-icon-link span {
+  font-size: clamp(14px, 1.2vw, 13px);
+  font-weight: 500;
+  color: currentColor;            
+}
+
+footer.site-footer .nav-link.disabled {
+  pointer-events: none;
+  color: rgba(255,255,255,.45);
+}
+
+footer.site-footer .nav-link.disabled .footer-icon {
+  filter: brightness(0) invert(1) opacity(0.45);
+}
+
+/* Tablet */
+@media (max-width: 992px) {
+  footer.site-footer nav.navbar { max-width: 900px; }
+  footer.site-footer .nav { gap: clamp(12px, 3vw, 28px); }
+}
+
+/* Desktop extra: ya no añadimos margin-bottom fantasma */
+@media (min-width: 992px) {
+  /* vacío a propósito */
+}
+
+/* Móvil */
+@media (max-width: 640px) {
+  footer.site-footer nav.navbar { max-width: 100%; }
+  footer.site-footer .nav {
+    justify-content: space-evenly;
+    gap: clamp(10px, 4vw, 20px);
+  }
+  
+  header.site-header,
+  footer.site-footer {
+    position: fixed !important;
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+  }
+}

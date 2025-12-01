@@ -1,0 +1,103 @@
+@use 'sass:math';
+@use 'variables' as *;
+@use 'mixins' as *;
+// MIXINS
+@mixin bp($medida:min, $dimension:width, $bp:440px) {
+ @media screen and (#{$medida}-#{$dimension}: $bp) {
+   @content;
+ }
+}
+
+// Generic classes that will not be used directly in DOM elements
+// but extended on other SCSS classes with '@extend .generic-class'
+.title-generic {
+  color: $gray-05;
+  font-size: $font-size-sm;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.label-generic {
+  color: $gray-07;
+  font-size: $font-size-xs;
+  text-transform: uppercase;
+}
+
+.title-row-generic {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid $gray-02;
+  padding: 3px 0;
+  >i {
+    font-size: 28px;
+    color:$gray-08;
+    padding-right: math.div($sidebar-padding, 2);
+  }
+  >h1 {
+    flex: 1;
+    display: inline-block;
+    font-size: $font-size-md;
+    margin: 0;
+  }
+  .options {
+    display: inline;
+  }
+}
+
+.shadow-box-generic {
+  -webkit-box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.3);
+}
+
+
+@mixin transition-slow-generic {
+  transition: all 100ms ease;
+}
+
+.background-sidebar-generic {
+  background-image: url($imgPath + "bg_sidebar.png");
+  background-repeat: repeat-y;
+  background-position: -15px top;
+}
+
+.opacity-hover-generic {
+  opacity: .4;
+  cursor: pointer;
+  &:hover {
+    opacity: 1;
+  }
+}
+
+// SweetAlert2 custom styles for sensors warning
+.swal-sensors-warning {
+  border-radius: 16px;
+  
+  .swal2-icon.swal2-warning {
+    border-color: #f59e0b;
+    color: #f59e0b;
+  }
+  
+  .swal2-title {
+    color: #1e293b;
+    font-weight: 600;
+  }
+  
+  .swal2-html-container {
+    color: #64748b;
+  }
+  
+  .swal2-confirm {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+  }
+}
+
+

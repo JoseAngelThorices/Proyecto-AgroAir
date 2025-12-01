@@ -1,0 +1,29 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+
+/* Leyenda y cámara */
+.legend-with-camera {
+  display: flex; align-items: center; gap: 80px; margin-bottom: 20px;
+}
+
+/* Leyenda de colores mejorada */
+.improved-color-legend {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  font-size: 1em; margin-top: 10px;
+}
+.legend-item {
+  display: flex; align-items: center; gap: 10px;
+  font-size: .98em; font-weight: 500; color: #475569;
+}
+.legend-color {
+  display: inline-block; width: 22px; height: 22px; border-radius: 6px; margin-right: 8px;
+  border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.1);
+  &.legend-optimo   { background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%); }
+  &.legend-sindatos { background: linear-gradient(135deg, #f87171 0%, #ef4444 100%); }
+  &.legend-deficit  { background: linear-gradient(135deg, #fb923c 0%, #f97316 100%); }
+}
+
+.zone-title {
+  font-size: 1.1em; font-weight: 600; color: #1e40af; margin-bottom: 12px; text-align: center; letter-spacing: .02em;
+}

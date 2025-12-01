@@ -1,0 +1,88 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+/* === CARD DE FINCA === */
+.farmland-item {
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  cursor: pointer;
+
+  /* 👇 MUY IMPORTANTE: que la card no fuerce columnas */
+  width: 100%;
+  margin: 0;
+
+  background: $white;
+  -webkit-box-shadow: 0 0 1px 0 $gray-03;
+  box-shadow: 0 0 1px 0 $gray-03;
+  overflow: hidden;
+
+  .img {
+    height: 170px;
+    background-size: cover;
+    background-position: center center;
+    border-radius: 10px 10px 0 0;
+    overflow: hidden;
+  }
+
+  .title,
+  .description,
+  .info {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    hyphens: auto;
+  }
+
+  .title {
+    font-size: 20px;
+    color: $gray-06;
+    padding: 10px 20px 5px 20px;
+    line-height: 100%;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .description {
+    font-size: 12px;
+    color: $gray-04;
+    padding: 0 20px 10px 20px;
+    flex: 1;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .info {
+    border-top: 1px solid #ececec;
+    font-size: 14px;
+    color: $gray-06;
+    padding: 17px;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &.active,
+  &:hover {
+    -webkit-box-shadow: 0 0 30px 0 $gray-03;
+    box-shadow: 0 0 30px 0 $gray-03;
+    background: $white;
+
+    .title { color: $primary; }
+  }
+}
+
+/* === MÓVIL: UNA CARD POR FILA === */
+@include media-breakpoint-down(md) {
+  .farmland-item {
+    width: 100%;
+    max-width: 100%;
+    margin: 12px 0;
+  }
+}

@@ -1,0 +1,212 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+/* =====================================================
+   MAPA — CONTENEDOR PRINCIPAL
+   ===================================================== */
+
+/* Estructura base de la página de mapa (según tu template) */
+.map-page.mobile-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.top-section {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.bottom-section {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+/* Contenedor del mapa: único sitio donde definimos la altura */
+.map-container {
+  position: relative;
+  width: 100%;
+  margin-top: 0;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: hidden;
+
+  /* 🔑 Altura responsiva única para TODAS las pantallas:
+     - mínimo 320px
+     - normalmente ~60% del alto de viewport
+     - máximo 580px
+  */
+  height: clamp(320px, 60vh, 580px);
+}
+
+/* El componente de mapa (HybridMap) debe ocupar todo el contenedor */
+.map-container > * {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Capas internas de Google Maps / Leaflet */
+.map-container .hybrid-map-container,
+.map-container .google-map-container,
+.map-container .gm-style,
+.map-container .leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+/* Imágenes del mapa */
+.map-container .gm-style img,
+.map-container .google-map-container img {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  max-width: none !important;
+}
+
+
+/* =====================================================
+   INDICADOR DE CENTRADO
+   ===================================================== */
+
+.map-centering-indicator {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, .9);
+  padding: 0 6px;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .1);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .7em;
+  color: #666;
+  z-index: 1000;
+  backdrop-filter: blur(3px);
+  line-height: 1;
+}
+
+.centering-spinner {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #e3e3e3;
+  border-top: 1px solid #4CAF50;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* =====================================================
+   INDICADOR DE CARGA
+   ===================================================== */
+
+.map-loading-indicator {
+  position: absolute !important;
+  z-index: 000 !important;
+}
+
+/* =====================================================
+   ANIMACIONES
+   ===================================================== */
+
+@keyframes slideDown {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* =====================================================
+   AJUSTES RESPONSIVE FINOS (OPCIONALES)
+   ===================================================== */
+
+@media (max-width: 768px) {
+  .map-loading-indicator {
+    top: 12px !important;
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+
+  .map-loading-indicator .spinner {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .map-loading-indicator .loading-text {
+    font-size: 12px !important;
+  }
+}
+
+/* En PC puedes hacerlo un poco más suave */
+@media (min-width: 1025px) {
+  .map-container {
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+.hybrid-map-container {
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+  position: relative;
+  background: #e0e0e0;
+}
+
+.google-map-container,
+.leaflet-map-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.map-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #2563eb;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  color: #666;
+  font-size: 14px;
+  font-weight: 500;
+}

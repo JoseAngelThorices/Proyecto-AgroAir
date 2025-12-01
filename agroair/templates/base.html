@@ -1,0 +1,25 @@
+{% load i18n %} {% load static %} {% load render_bundle from webpack_loader %}
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>{% block title %}{% endblock %}</title>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+
+    <link rel="shortcut icon" href="{% static 'images/favicon.ico' %}" />
+
+    {# Cargar CSS de vendor primero, luego app #} {% render_bundle 'vendor'
+    'css' %} {% render_bundle 'app' 'css' %} {% block extra_header %}{% endblock
+    %}
+  </head>
+
+  <body class="{% block body_class %}{% endblock body_class %}">
+    {% block content %}{% endblock %} {# Cargar JS de vendor primero (incluye
+    dependencias), luego app #} {% render_bundle 'vendor' 'js' %} {%
+    render_bundle 'app' 'js' %} {% block javascript %}{% endblock %}
+  </body>
+</html>

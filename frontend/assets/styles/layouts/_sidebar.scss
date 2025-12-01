@@ -1,0 +1,104 @@
+/* ================= BARRALATERAL ================= */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.35);
+  z-index: 2000;
+}
+
+.fade-enter-active, .fade-leave-active { transition: opacity .2s ease; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+
+.slide-enter-active, .slide-leave-active { transition: transform .3s ease; }
+.slide-enter, .slide-leave-to { transform: translateX(-100%); }
+
+.barra-lateral {
+  position: fixed;
+  top: 0; left: 0;
+  width: 270px;
+  height: 100vh;
+  background: #fff;
+  box-shadow: 2px 0 6px rgba(0,0,0,.2);
+  padding: 20px;
+  z-index: 2000;
+  display: flex; 
+  flex-direction: column;
+}
+
+.barra-lateral nav ul { 
+  list-style: none; 
+  padding: 0; 
+  margin: 0; 
+}
+
+.barra-lateral nav ul li { border-bottom: 1px solid #ddd; }
+.barra-lateral nav ul li:last-child { border-bottom: none; }
+
+.barra-lateral nav ul li a,
+.barra-lateral nav ul li button {
+  display: block;             
+  padding: 15px 0;             
+  font-size: 16px;
+  font-weight: 600;            
+  text-decoration: none;
+  color: #000;                 
+  transition: color .2s;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.barra-lateral nav ul li a:hover,
+.barra-lateral nav ul li button:hover {
+  color: #942a2a;
+}
+
+/* 🔒 Botón bloqueado: gris, mismo tamaño, sin hover */
+.barra-lateral nav ul li button.disabled-link,
+.barra-lateral nav ul li a.disabled {
+  color: #9e9e9e !important;   /* gris */
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.barra-lateral nav ul li button.disabled-link:hover {
+  color: #9e9e9e !important;   /* no cambia al hover */
+}
+
+.side-header { text-align: center; }
+.side-header .brand {
+  height: 65px;  
+  width: auto;
+  display: inline-block;
+}
+
+.whatsapp {
+  position: fixed;
+  left: 30px;            
+  bottom: 25%;           
+  width: 10px; height: 10px;
+  display: flex; align-items: center; justify-content: center;
+  animation: float 2.5s ease-in-out infinite;
+}
+.whatsapp img { width: 50px; height: 50px; display: block; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.close-btn {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0px;
+  margin-block-end: 40px;
+  width: 55px; height: 55px;
+  border: 0; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.close-btn img { width: 70px; height: 70px; display: block;}
+

@@ -1,0 +1,192 @@
+from decimal import Decimal
+
+items = [{
+    'payload': {
+        'wind_speed_min': 'null',
+        'utc': '1540454745',
+        'humidity_1': 'null',
+        'humidity_0': 'null',
+        'wind_direction': 'E',
+        'wind_alert': 'false',
+        'node': '16B',
+        'precipitation': '0.057',
+        'wind_speed_average': 'null',
+        'conductivity': 'null',
+        'wind_speed_max': 'null',
+        'mqtt_config': 'agroair_aws',
+        'temperature': 'null',
+        'irradiance': '49.0',
+        'wind_speed': 'null',
+        'precipitation_time': '298'
+    },
+    'NodeID': '16B',
+    'UTC': Decimal('1540454745')
+}, {
+    'payload': {
+        'wind_speed_min': 'null',
+        'utc': '1540455645',
+        'humidity_1': 'null',
+        'humidity_0': 'null',
+        'wind_direction': 'O',
+        'wind_alert': 'false',
+        'node': '16B',
+        'precipitation': '0.066',
+        'wind_speed_average': 'null',
+        'conductivity': 'null',
+        'wind_speed_max': 'null',
+        'mqtt_config': 'agroair_aws',
+        'temperature': 'null',
+        'irradiance': '45.0',
+        'wind_speed': 'null',
+        'precipitation_time': '298'
+    },
+    'NodeID': '16B',
+    'UTC': Decimal('1540455645')
+}, {
+    'payload': {
+        'wind_speed_min': 'null',
+        'utc': '1540456546',
+        'humidity_1': 'null',
+        'humidity_0': 'null',
+        'wind_direction': 'NE',
+        'wind_alert': 'false',
+        'node': '16B',
+        'precipitation': '0.079',
+        'wind_speed_average': 'null',
+        'conductivity': 'null',
+        'wind_speed_max': 'null',
+        'mqtt_config': 'agroair_aws',
+        'temperature': 'null',
+        'irradiance': '47.0',
+        'wind_speed': 'null',
+        'precipitation_time': '298'
+    },
+    'NodeID': '16B',
+    'UTC': Decimal('1540456546')
+}, {
+    'payload': {
+        'wind_speed_min': 'null',
+        'utc': '1540457446',
+        'humidity_1': 'null',
+        'humidity_0': 'null',
+        'wind_direction': 'O',
+        'wind_alert': 'false',
+        'node': '16B',
+        'precipitation': '0.085',
+        'wind_speed_average': 'null',
+        'conductivity': 'null',
+        'wind_speed_max': 'null',
+        'mqtt_config': 'agroair_aws',
+        'temperature': 'null',
+        'irradiance': '42.0',
+        'wind_speed': 'null',
+        'precipitation_time': '298'
+    },
+    'NodeID': '16B',
+    'UTC': Decimal('1540457446')
+}, {
+    'payload': {
+        'wind_speed_min': 'null',
+        'utc': '1540458346',
+        'humidity_1': 'null',
+        'humidity_0': 'null',
+        'wind_direction': 'S',
+        'wind_alert': 'false',
+        'node': '16B',
+        'precipitation': '0.045',
+        'wind_speed_average': 'null',
+        'conductivity': 'null',
+        'wind_speed_max': 'null',
+        'mqtt_config': 'agroair_aws',
+        'temperature': 'null',
+        'irradiance': '46.0',
+        'wind_speed': 'null',
+        'precipitation_time': '298'
+    },
+    'NodeID': '16B',
+    'UTC': Decimal('1540458346')
+}, {
+    'payload': {
+        'wind_speed_min': 'null',
+        'utc': '1540459247',
+        'humidity_1': 'null',
+        'humidity_0': 'null',
+        'wind_direction': 'N',
+        'wind_alert': 'false',
+        'node': '16B',
+        'precipitation': '0.042',
+        'wind_speed_average': 'null',
+        'conductivity': 'null',
+        'wind_speed_max': 'null',
+        'mqtt_config': 'agroair_aws',
+        'temperature': 'null',
+        'irradiance': '47.0',
+        'wind_speed': 'null',
+        'precipitation_time': '298'
+    },
+    'NodeID': '16B',
+    'UTC': Decimal('1540459247')
+}, {
+    'payload': {
+        'wind_speed_min': 'null',
+        'utc': '1540460147',
+        'humidity_1': 'null',
+        'humidity_0': 'null',
+        'wind_direction': 'S',
+        'wind_alert': 'false',
+        'node': '16B',
+        'precipitation': '0.026',
+        'wind_speed_average': 'null',
+        'conductivity': 'null',
+        'wind_speed_max': 'null',
+        'mqtt_config': 'agroair_aws',
+        'temperature': 'null',
+        'irradiance': '40.0',
+        'wind_speed': 'null',
+        'precipitation_time': '298'
+    },
+    'NodeID': '16B',
+    'UTC': Decimal('1540460147')
+}, {
+    'payload': {
+        'wind_speed_min': 'null',
+        'utc': '1540461047',
+        'humidity_1': 'null',
+        'humidity_0': 'null',
+        'wind_direction': 'E',
+        'wind_alert': 'false',
+        'node': '16B',
+        'precipitation': '0.097',
+        'wind_speed_average': 'null',
+        'conductivity': 'null',
+        'wind_speed_max': 'null',
+        'mqtt_config': 'agroair_aws',
+        'temperature': 'null',
+        'irradiance': '48.0',
+        'wind_speed': 'null',
+        'precipitation_time': '298'
+    },
+    'NodeID': '16B',
+    'UTC': Decimal('1540461047')
+}, {
+    'payload': {
+        'wind_speed_min': 'null',
+        'utc': '1540461947',
+        'humidity_1': 'null',
+        'humidity_0': 'null',
+        'wind_direction': 'N',
+        'wind_alert': 'false',
+        'node': '16B',
+        'precipitation': '0.051',
+        'wind_speed_average': 'null',
+        'conductivity': 'null',
+        'wind_speed_max': 'null',
+        'mqtt_config': 'agroair_aws',
+        'temperature': 'null',
+        'irradiance': '42.0',
+        'wind_speed': 'null',
+        'precipitation_time': '298'
+    },
+    'NodeID': '16B',
+    'UTC': Decimal('1540461947')
+}]

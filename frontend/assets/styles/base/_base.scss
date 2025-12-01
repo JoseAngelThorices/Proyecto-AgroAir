@@ -1,0 +1,113 @@
+@use 'variables' as *;
+@use 'mixins' as *; 
+/* ================= BASE STYLES ================= */
+
+/* Variables de layout globales */
+:root{
+  --header-h: 70px;   
+  --footer-h: 85px;   
+  --safe-bottom: 12px;
+}
+
+/* Eliminar estilos por defecto del navegador para elementos interactivos */
+button, a, input, textarea, select {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-focus-ring-color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+button:focus, a:focus, input:focus, textarea:focus, select:focus {
+  outline: none;
+}
+
+/* Eliminar tap highlight en todos los elementos */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ================= ESTILOS GLOBALES ================= */
+html {
+  position: relative;
+  min-height: 100%;
+  overflow-x: hidden;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+html, body, #app { height: 100%; }
+
+body {
+  min-height: 100%;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  /* No reservar espacio aquí para el footer */
+}
+
+#app{
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+#app.farmland-page {
+  background: transparent;
+}
+
+/* ================= MAIN (contenedor de TODAS las páginas) ================= */
+/* MAIN: que el padding-bottom sea EXACTAMENTE el alto del footer */
+main.site-main{
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-top: var(--header-h);
+  padding-bottom: var(--footer-h) !important; /* <-- antes: calc(var(--footer-h) + var(--safe-bottom)) */
+  overflow: auto;
+  margin: 0;
+}
+
+/* Por si alguna página mete min-heights innecesarios */
+.map-page,
+.mobile-layout{
+  min-height: auto;
+}
+
+/* ================= SOBRESCRITURA ================= */
+.table-responsive {
+  overflow-x: visible !important;
+  -webkit-overflow-scrolling: auto !important;
+}
+
+@media (max-width: 768px) {
+  body {
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  }
+  
+  html, body {
+    position: relative;
+    overflow-x: hidden;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  }
+  
+  header.site-header,
+  footer.site-footer {
+    will-change: transform;
+    -webkit-perspective: 1000;
+    perspective: 1000;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+}
+
+/* ================= ICONO DE BUSQUEDA SELECCIONAR FINCA ================= */
+.search-icon {
+  margin-top: 11px;
+  margin-left: 5px;
+  width: 17px;
+  height: 17px;
+  filter: brightness(0) saturate(100%) invert(80%) sepia(9%) saturate(205%) hue-rotate(169deg) brightness(91%) contrast(86%);
+}
+

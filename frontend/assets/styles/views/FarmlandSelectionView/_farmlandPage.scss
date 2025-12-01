@@ -1,0 +1,96 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+/* === PÁGINA DE FINCAS === */
+.farmland-selector-page {
+  padding: 20px 15px 15px 15px ;
+}
+
+/* (opcionales) botones de test si los usas en esta vista */
+.test-button-container {
+  margin-bottom: 20px;
+  text-align: center;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.test-google-maps-btn {
+  background: #ff6b6b;
+  color: #fff;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background .3s;
+
+  &:hover { background: #ff5252; }
+}
+
+.fallback-map-btn {
+  background: #4caf50;
+  color: #fff;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background .3s;
+
+  &:hover { background: #45a049; }
+}
+
+
+//=== ESTADO VACÍO DE FINCAS ===
+.empty {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* Tarjeta */
+.empty p {
+  background: #ffffff;
+  padding: 103px 1px;
+  border-radius: 10px;
+  font-size: 20px;
+  color: #374151;
+  text-align: center;
+
+  width: 100%;
+  max-width: 310px;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.05),
+    0 12px 32px rgba(239, 68, 68, 0.08);
+  
+  border: 1px solid rgba(229, 231, 235, 0.7);
+
+  /* Animación suave de aparición */
+  animation: fadeIn 0.35s ease-out;
+}
+
+/* Animación */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Móvil (ocupa ancho completo) */
+@media (max-width: 640px) {
+  .empty p {
+    border-radius: 10px;
+    padding: 103px 20px;
+    width: 100%;
+    max-width: 380px;
+  }
+}

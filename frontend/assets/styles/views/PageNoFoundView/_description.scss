@@ -1,0 +1,26 @@
+.error-description {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #4b5563;
+  margin: 4px 0 0;
+}
+
+.error-description strong {
+  font-weight: 600;
+  color: #111827;
+}
+
+.error-description a {
+  color: #ef4444;
+  text-decoration: none;
+}
+
+.error-description a:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 640px) {
+  .error-description {
+    font-size: 15px;
+  }
+}

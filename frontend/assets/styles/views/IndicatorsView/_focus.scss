@@ -1,0 +1,16 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+/* ===== FOCUS STYLES PARA ACCESIBILIDAD ===== */
+
+.nav-button button:focus,
+.floating-help-button:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.nav-button button:focus:not(:focus-visible),
+.floating-help-button:focus:not(:focus-visible) {
+  outline: none;
+}
+

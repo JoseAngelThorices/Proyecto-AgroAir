@@ -1,0 +1,36 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+/* ===== utilidades globales ===== */
+* {
+  box-sizing: border-box;
+}
+
+.scrolling-wrapper {
+  overflow: auto;
+  white-space: nowrap;
+  padding-bottom: 1em;
+}
+
+.scrolling-wrapper .card {
+  display: inline-block;
+}
+
+.table td,
+.table th {
+  padding: .45rem;
+  vertical-align: top;
+  border-top: 1px solid #dee2e6;
+}
+
+/* Evitar scroll interno por defecto (se sobrescribe en responsive móvil) */
+.indicators-page *,
+.indicators-content *,
+.time-navigation-header *,
+.loading-state *,
+.no-data-state * {
+  overflow: visible !important;
+  overflow-y: visible !important;
+  overflow-x: visible !important;
+  max-height: none !important;
+}

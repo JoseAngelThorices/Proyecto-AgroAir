@@ -1,0 +1,511 @@
+from datetime import datetime, timedelta
+
+import math
+import numpy
+import pandas as pd
+import pytz
+from django.conf import settings
+from farmlands.models import Node, Sensor, Loin
+from farmlands.types import Code, Col
+from pandas.io.json import json_normalize
+
+
+def get_sensors_data(farmland, sensors, items, from_date, to_date, serialize=True, delete_null=True):
+    """
+    Get DynamoDB items and return a DF only with the sensors' data required
+    with the farmland frequency applied (every X mins), etc.
+    :param farmland: Farmland
+    :param sensors: Database sensors
+    :param items: DynamoDB items
+    :param from_date: Timestamp from date
+    :param to_date: Timestamp to date
+    :param serialize: Return df ready to serialize
+    :param delete_null: Delete all rows with nulls
+    :return:
+    """
+    df = json_normalize(items)
+    df.columns = df.columns.str.replace('payload.', '')
+    df = df.drop(columns=['utc'])
+
+    if len(str(from_date)) == 13 and len(str(to_date)) == 13:
+        # ms to seconds
+        from_date = from_date / 1000
+        to_date = to_date / 1000
+
+    # Delete columns not needed
+    columns = [sensor.code for sensor in sensors] + ['UTC']
+    all_columns = list(df.columns.values)
+    delete_columns = list(set(all_columns) - set(columns))
+    df = df.drop(columns=delete_columns)
+
+    df = df.replace('null', pd.np.nan)
+    # non-numeric columns
+    if 'wind_direction' in columns or 'wind_alert' in columns:
+        columns = list(set(columns) - {'wind_direction', 'wind_alert'})
+    # numeric columns
+    df[columns] = df[columns].apply(pd.to_numeric)
+
+    df = df.set_index('UTC')
+    try:
+        df.index = pd.to_datetime(df.index, unit='s')
+    except Exception:
+        df.index = df.index / 1000
+        df.index = pd.to_datetime(df.index, unit='s')
+
+    # Get frequency granularity per farmland
+    freq = farmland.frequency
+    freq_minutes = '{}Min'.format(freq)
+
+    # Get the first of every freq minute
+    df = df.groupby(pd.Grouper(freq=freq_minutes)).first()
+
+    # Irradiance negative values set to 0
+    if Col.irradiance in df.columns:
+        df[Col.irradiance][df[Col.irradiance] < 0] = 0
+
+    # Precipitation cumsum reseted daily
+    if Col.precipitation in df.columns:
+        df[Col.precipitation] = round(df[Col.precipitation], 2)
+
+        # Save the diff to a new column to get the "decumulated" values
+        df[Col.precipitation_simple] = df[Col.precipitation].diff()
+        # Copy the first value (diff places a NaN in the first row)
+        df.loc[df.index[0], Col.precipitation_simple] = df[Col.precipitation].iloc[0]
+
+        # Reset day in local time, not UTC
+        spain = pytz.timezone(settings.LOCAL_TZ)
+        df.index = df.index.tz_localize(pytz.utc).tz_convert(spain)
+        df[Col.precipitation] = round(df.groupby(df.index.date)[Col.precipitation_simple].cumsum(), 2)
+        df.index = df.index.tz_convert('UTC')
+        df.index = df.index.tz_localize(None)
+        # print(df.to_string())
+
+    init_df = df.index[0]
+    init_df = init_df - timedelta(minutes=init_df.minute % freq, seconds=init_df.second)
+    end_df = df.index[len(df) - 1]
+    idx = pd.DatetimeIndex(start=init_df, end=end_df, freq=freq_minutes)
+    df = df.reindex(idx, fill_value=numpy.nan)
+
+    # Delete columns with NaN in all columns
+    if delete_null:
+        df = df.dropna(subset=df.columns, how='all')
+
+    # Fill right and left DF sides (with 2 None data and no freq related)
+    from_date = datetime.utcfromtimestamp(from_date)
+    to_date = datetime.utcfromtimestamp(to_date)
+    if init_df != from_date and init_df > from_date:
+        df.loc[pd.to_datetime(from_date)] = [None for _ in range(len(df.columns))]
+    if end_df != to_date and end_df < to_date:
+        df.loc[pd.to_datetime(to_date)] = [None for _ in range(len(df.columns))]
+    df = df.sort_index()
+
+    # Change NaN to None -> to serialize json
+    if serialize:
+        df = df.where((pd.notnull(df)), None)
+
+    i = 0
+    check_1 = 0
+    check_2 = 0
+    df = df.iloc[6:, :]
+    df = df.iloc[:-1]
+    for sensor in sensors:
+        if str(sensor.sensor_type) == 'Irrigation':
+            data = df['Volumen_m3'].tolist()
+            data2 = []
+            index = 0
+            aux_index = 0
+            jump = 0
+            aux = data[0]
+            #Precalculated Irrigation_Vol
+            for value in data:
+                if not math.isclose(aux,value):
+                    if jump == 1:
+                        aux_var = value - aux
+                        last_value = aux_var * 1000
+                        data2[aux_index] = data2[aux_index] + round(last_value,2)
+                        data2.append(0)
+                        jump = 0
+                    else:
+                        aux_var = value - aux
+                        last_value = aux_var * 1000
+                        data2.append(round(last_value,2))
+                        aux_index = index
+                        jump = 0
+                else:
+                    data2.append(0)
+                jump = jump + 1
+                index = index + 1
+                aux = value
+
+            #Cleaning special cases where you start Irrigation at not o'clock hour
+            for i in range(len(data2)-1):
+                if data2[i] != 0 and data2[i+1] != 0:
+                    data2[i] = data2[i] + data2[i+1]
+                    data2[i+1] = 0
+
+            df['Volumen_m3_I'] = data2
+            sensor.code = 'Volumen_m3_I'
+            check_1 = 1
+
+
+        if str(sensor.sensor_type) == 'Drainage':
+            data = df['Vol_drenaje'].tolist()
+            dates = df.index.tolist()
+            #print(df)
+            dates2 = []
+            data2 = []
+            aux = 0
+            contador = 0
+            for value in data:
+                if value is not None:
+                    aux_float = round(value, 2)
+                    if aux != aux_float:
+                        data2.append(aux_float)
+                        dates2.append(dates[contador])
+                    else:
+                        data2.append(aux)
+                        dates2.append(dates[contador])
+                    aux = aux_float
+
+                else:
+                    data2.append(aux)
+                    dates2.append(dates[contador])
+
+                contador = contador + 1
+
+            df['Vol_drenaje_D'] = data2
+            sensor.code = 'Vol_drenaje_D'
+            check_2 = 1
+
+
+        if str(sensor.sensor_type) == 'Spraying Irrigation':
+            data = df['Volumen_m3'].tolist()
+            dates = df.index.tolist()
+            data2 = []
+            dates2 = []
+            aux_date = dates[1]
+            aux_value = data[0]
+            aux_data = 0
+            loin = Loin.objects.get(nodes=sensor.node)
+            #print(loin)
+            loin_value = loin.heigth*loin.width*loin.depth
+            #print("Valor sensor ->")
+            #print(data[0])
+
+            for x in range(len(dates)):
+                if x == 0:
+                    print()
+                else:
+                    if dates[x].day == aux_date.day:
+                        if aux_value != data[x] and data[x] is not None and aux_value is not None:
+                            #print("Valor sensor ->")
+                            #print (data[x])
+                            if data[x] > aux_value:
+                                aux_data = aux_data + (data[x] - aux_value)
+                            aux_value = data[x]
+                            dates2.append(dates[x])
+                            data2.append(0)
+                        else:
+                            dates2.append(dates[x])
+                            data2.append(0)
+
+                    else:
+                        dates2.append(aux_date)
+                        #print("Diferencia ->")
+                        #print(aux_data)
+                        data2.append(round(aux_data*10000/loin_value, 2))
+                        aux_date = dates[x]
+                        aux_value = data[x]
+                        aux_data = 0
+            #print("Diferencia ->")
+            #print(aux_data)
+            dates2.append(aux_date)
+            data2.append(round(aux_data * 10000 / loin_value, 2))
+            df['Volumen_m3_SI'] = data2
+            sensor.code = 'Volumen_m3_SI'
+            #print(sensor.code)
+            check_1 = 1
+
+
+        if str(sensor.sensor_type) == 'Spraying Drainage':
+            data = df['Vol_drenaje'].tolist()
+            dates = df.index.tolist()
+            data2 = []
+            last_date = dates[0]
+            last_value = data[0]
+            sum_day = 0
+            loin = Loin.objects.get(nodes=sensors[0].node)
+            loin_value = loin.heigth*loin.width*loin.depth
+
+            index = 0
+            spraying_drainage = 0
+            first_value = round(data[0], 2)
+            first_date = dates[0]
+            append = 0
+
+            for x in range(len(dates)-1):
+                if data[x] is not None:
+                    if first_date.day == dates[x].day:
+                        if data[x] - data[x+1] > 5 and (x+1) - index == 1 and first_date.day == dates[x+1].day:
+                            first_value = data[x+1]
+
+                        if data[x-1] - data[x] > 5 and first_date.day == dates[x-1].day:
+                            aux_cal = data[x-1] - first_value
+                            print("aux_cal1 -> ")
+                            print(aux_cal)
+                            if aux_cal > 0:
+                                spraying_drainage = spraying_drainage + aux_cal
+                            first_value = data[x]
+                            index = x
+
+                        if first_date.day != dates[x+1].day:
+                            aux_cal = data[x] - first_value
+                            index = x + 1
+                            first_date = dates[x + 1]
+                            first_value = data[x + 1]
+                            append = 1
+                            if aux_cal > 0:
+                                print("aux_cal2 -> ")
+                                print(aux_cal)
+                                spraying_drainage = spraying_drainage + aux_cal
+                                data2.append(round(spraying_drainage * 10 / loin_value, 2))
+
+                            else:
+                                data2.append(round(spraying_drainage * 10 / loin_value, 2))
+
+                            spraying_drainage = 0
+
+                        if append == 0:
+                            data2.append(0)
+
+                        append = 0
+
+                else:
+                    data2.append(0)
+
+            data2.append(round(spraying_drainage * 10 / loin_value, 2))
+            df['Vol_drenaje_SD'] = data2
+            sensor.code = 'Vol_drenaje_SD'
+            check_2 = 1
+
+            # for x in range(len(dates)-1):
+            #         if data[x] is not None:
+            #             actual_value = round(data[x], 2)
+            #             if dates[x].day == last_date.day:
+            #                 if last_value != actual_value:
+            #                     if actual_value >= last_value:
+            #                         aux = actual_value - last_value
+            #                         aux = round(aux, 2)
+            #                         if aux > 0.05:
+            #                             sum_day = sum_day + (actual_value - last_value)
+            #                             sum_day = round(sum_day, 2)
+            #                 data2.append(0)
+            #             else:
+            #                 #print (dates[x])
+            #                 #print(round(sum_day * 10 / loin_value, 2))
+            #                 data2.append(round(sum_day * 10 / loin_value, 2))
+            #                 sum_day = 0
+            #
+            #             last_date = dates[x]
+            #             last_value = actual_value
+            #
+            #         else:
+            #             data2.append(0)
+            #             last_value = data[x+1]
+            #
+            #
+            # data2.append(round(sum_day * 10 / loin_value, 2))
+            # df['Vol_drenaje_SD'] = data2
+            # sensor.code = 'Vol_drenaje_SD'
+            # check_2 = 1
+
+        i = i + 1
+
+    if check_1 is 1:
+        del df['Volumen_m3']
+    if check_2 is 1:
+        del df['Vol_drenaje']
+
+    return df
+
+
+def get_evapotranspiration_kpi(df):
+    """
+    Get Evapotranspiration value from df with irradiance and temperature columns
+
+      ----------------------------------------------------------------
+    |  ETo = 0.0023*Ra (Tmed + 17.78) * (Tmax – Tmin ) ^ 0.5*1/2.45 |
+    ----------------------------------------------------------------
+        Only with irradiance > 0
+
+    Ra0: Ra W/m2*0,0864 -> Ra MJ/m2  (conversion)
+    Ra: Avg(Radiation) in MJ/m2
+    T: Temperature
+        Tmed: Average T value
+        Tmax: Maximum T value
+        Tmin: Minimum T value
+
+    :param df:
+    :return: kpi value
+    """
+
+    if df.empty or Col.irradiance not in df.columns or Col.temperature not in df.columns:
+        return '-'
+
+    df = df[df[Col.irradiance] > 0]
+
+    if df.empty:
+        return 0
+
+    tmax = df[Col.temperature].max()
+    tmin = df[Col.temperature].min()
+    tmed = df[Col.temperature].mean()
+    ra = df[Col.irradiance].mean() * 0.0864
+
+    kpi = 0.0023 * ra * (tmed + 17.78) * (tmax - tmin) ** (0.5 * (1 / 2.45))
+
+    return round(kpi, 2)
+
+
+def get_evapotranspiration_df(df, et_col, temp_col, irra_col, granularity='D'):
+    """
+    Calculate a df with ET, calculating min, max and avg temp and irradiance with the granularity
+    passed
+    :param df:
+    :param et_col: Evapotranspiration column name
+    :param temp_col: Temperature column name
+    :param irra_col: Irradiance column name
+    :param granularity: Hours or Days -> H, D. Default 'D'
+    :return: Dataframe with a new column nodecode_evapotranspiration
+    """
+    new_df = pd.DataFrame()
+
+    new_df[irra_col] = df[irra_col].apply(pd.to_numeric)
+    new_df[temp_col] = df[temp_col].apply(pd.to_numeric)
+
+    new_df['t_max'] = new_df.groupby(pd.Grouper(freq='D'))[temp_col].transform(pd.np.max)
+    new_df['t_min'] = new_df.groupby(pd.Grouper(freq='D'))[temp_col].transform(pd.np.min)
+    new_df['t_mean'] = new_df.groupby(pd.Grouper(freq='D'))[temp_col].transform(pd.np.mean)
+    new_df[irra_col] = new_df.groupby(pd.Grouper(freq=granularity))[irra_col].mean()
+
+    new_df[et_col] = round(
+        0.0023 * 0.0864 * new_df[irra_col] * (new_df['t_mean'] + 17.78) * (new_df['t_max'] - new_df['t_min']) ** (
+                    0.5 * (1 / 2.45)), 2)
+
+    return new_df
+
+
+def get_cold_hours(df, threshold, frequency):
+    """
+    Get Cold Hours below threshold
+
+    :param df:
+    :param threshold: Threshold temperature
+    :param frequency: Frequency in minutes (farmland associated)
+    :return: kpi value
+    """
+
+    if Col.temperature not in df.columns:
+        return '-'
+
+    # Count how many rows has less than threshold temperature
+    df = df[df[Col.temperature] < threshold]
+
+    # Every row has frequency minutes, get total hours
+    kpi = (len(df) * frequency) / 60
+
+    return kpi
+
+
+def f_salt(row, temp_column, cond_column):
+    salt_ref = 0.65
+    temp_ref = 25
+
+    if temp_column not in row or row[temp_column] is None:
+        return None
+    if cond_column not in row or row[cond_column] is None:
+        return None
+
+    if row[temp_column] >= temp_ref:
+        return round(salt_ref * pow(1.02, (row[temp_column] - temp_ref)) * row[cond_column], 2)
+    else:
+        return round(salt_ref * pow(0.98, (row[temp_column] - temp_ref)) * row[cond_column], 2)
+
+
+def calculate_sensors(farmland, df, sensors):
+    """
+    Get calculated sensors
+        Salt content: from conductivity and temperature
+    :param farmland:
+    :param df:
+    :param sensors:
+    :return:
+    """
+    for sensor in sensors:
+        if sensor.sensor_type.sensor_type == Code.salt:
+            temp_column = '{}_{}'.format(sensor.node.code, Col.temperature)
+            cond_column = '{}_{}'.format(sensor.node.code, Col.conductivity)
+            salt_column = '{}_{}'.format(sensor.node.code, Col.salt)
+
+            # If no temperature column, create a column with salt_temperature farmland reference
+            if temp_column not in df.columns:
+                df[temp_column] = farmland.salt_temperature
+            df[salt_column] = df.apply(f_salt, args=(temp_column, cond_column), axis=1)
+
+    return df.where((pd.notnull(df)), None)
+
+
+def get_dependant_sensors(farmland, sensor):
+    """
+    Gets the needed sensors to calculate a calculated one (even if they are from other node)
+    Always the sime time of node (weather stations or regular nodes)
+    :param farmland:
+    :param sensor:
+    :return:
+    """
+    if sensor.sensor_type.sensor_type == Code.salt:
+        return Sensor.objects.filter(node__farmland=farmland,
+                                     sensor_type__sensor_type=Col.conductivity,
+                                     node__weather_station=sensor.node.weather_station).all()
+    if sensor.sensor_type.sensor_type == Code.evapotranspiration:
+        return Sensor.objects.filter(node__farmland=farmland,
+                                     sensor_type__sensor_type__in=[Col.temperature, Col.irradiance],
+                                     node__weather_station=sensor.node.weather_station).all()
+    return []
+
+
+def calculate_node_sensors(farmland, nodes):
+    remove_sensors = []
+
+    sensor_ids = []
+    for node in nodes:
+        for sensor_id in node.get('sensors'):
+            sensor_ids.append(sensor_id)
+
+    asked_sensors = Sensor.objects.filter(id__in=sensor_ids).all()
+    final_nodes = []
+    for node in nodes:
+        filter_nodes = Node.objects.filter(code=node.get('id'))
+        for i in filter_nodes:
+            final_nodes.append(i)
+    calc_sensors = list(asked_sensors.filter(is_real=False).all())
+    real_sensors = list(asked_sensors.filter(is_real=True).all())
+
+    # Sensors to remove
+    for sensor in calc_sensors:
+        dep_sensors = get_dependant_sensors(farmland, sensor)
+        for dep_sensor in dep_sensors:
+            if dep_sensor not in asked_sensors:
+                remove_sensors += [dep_sensor]
+            # Real sensors to calculate
+            if dep_sensor not in real_sensors:
+                real_sensors += [dep_sensor]
+
+    # New nodes to query for calculated sensors?
+    for sensor in real_sensors:
+        if sensor.node not in final_nodes:
+            final_nodes += [sensor.node]
+
+    return final_nodes, real_sensors, calc_sensors, remove_sensors
+
+

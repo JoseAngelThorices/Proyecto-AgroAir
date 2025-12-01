@@ -1,0 +1,102 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+
+/* ===== PANEL ROJO SIMÉTRICO CON PICO CENTRADO ===== */
+.duotone::before{
+  content:"";
+  position:absolute;
+  top:0; left:0; right:0;
+  height: clamp(200px, 25vh, 270px);
+  background: linear-gradient(to top, #df4632, #d2462d);
+  //background: linear-gradient(135deg, var(--aa-red) 0%, var(--aa-red-700) 100%);
+  z-index:0;
+  box-shadow: 0 22px 48px rgba(226,46,39,.28);
+
+  /* Forma totalmente simétrica con pico en el centro */
+  clip-path: polygon(
+    0 0, 100% 0,          /* borde superior recto */
+    100% 40%,             /* lado derecho baja */
+    75% 69%,              /* ala derecha de la V */
+    50% 95%,              /* punto central (pico) */
+    25% 69%,              /* ala izquierda de la V */
+    0 40%                 /* lado izquierdo simétrico */
+  );
+}
+
+/* ===== Capa de textura (opcional): cuadrícula translúcida ===== */
+.duotone::after{
+  content:"";
+  position:absolute; inset:0;
+  pointer-events:none; z-index:1;
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 75% 85%, 50% 95%, 25% 85%, 0 70%);
+  background-image:
+    linear-gradient(90deg, rgba(255,255,255,.10) 1px, transparent 1px),
+    linear-gradient(0deg,  rgba(255,255,255,.10) 1px, transparent 1px),
+    radial-gradient(300px 200px at 12% 40%, rgba(255,255,255,.12) 0%, transparent 70%);
+  background-size: 26px 26px, 26px 26px, auto;
+  opacity:.22;
+  mix-blend-mode: overlay;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 65%, transparent 100%);
+          mask-image: linear-gradient(90deg, #000 0%, #000 65%, transparent 100%);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px){
+  .duotone::before{
+    height: clamp(200px, 22vh, 240px);
+    clip-path: polygon(
+      0 0, 100% 0,
+      100% 40%,
+      78% 65%,
+      50% 96%,
+      22% 65%,
+      0 40%
+    );
+  }
+  .duotone::after{
+    background-size: 22px 22px, 22px 22px, auto;
+  }
+}
+
+/* Brillos suaves (sin animación agresiva) */
+.duotone::after{
+  content:"";
+  position:absolute; inset:-25% -10% 58% -10%;
+  background:
+    radial-gradient(45% 60% at 30% 30%, rgba(255,255,255,.28), transparent 60%),
+    radial-gradient(35% 55% at 75% 20%, rgba(255,255,255,.18), transparent 62%);
+  filter: blur(16px);
+  z-index:0;
+}
+
+/* Logo en “badge” circular rojo/blanco */
+.logo{
+  position:relative; z-index:1;
+  display:grid; place-items:center;
+  transform: translateY(45%);
+}
+.logo::before{
+  content:"";
+  position:absolute; inset:-40px;
+  background: linear-gradient(to top, #df4632, #ef5a40);
+  border-radius: 50%;
+  box-shadow: 0 10px 26px rgba(226,46,39,.35);
+}
+.logo img{
+  width: clamp(88px, 14vw, 140px);
+  display:block;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,.18));
+}
+
+/* Desactivamos restos antiguos */
+.mask, .mask-top, .mask-center, .mask-bottom{ display:none; }
+
+.duotone{
+  position: relative;
+  height: var(--hero-h);  /* <— igual que la capa blanca */
+  display:grid; place-items:center;
+  overflow:visible;
+  isolation:isolate;
+}
+.duotone { height: var(--hero-h); }

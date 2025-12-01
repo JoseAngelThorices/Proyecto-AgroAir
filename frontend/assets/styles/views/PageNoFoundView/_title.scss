@@ -1,0 +1,27 @@
+.error-title {
+  margin-top: 2px;
+}
+
+.error-title h1 {
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.error-title p {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .error-title h1 {
+    font-size: 26px;
+  }
+
+  .error-title p {
+    font-size: 15px;
+  }
+}

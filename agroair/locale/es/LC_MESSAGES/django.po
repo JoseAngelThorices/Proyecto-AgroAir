@@ -1,0 +1,160 @@
+# Agroair spanish phrases
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# Openshine <info@opneshine.com>, 2018.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2018-11-07 15:25+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: agroair/settings/base.py:112
+msgid "Spanish"
+msgstr "Español"
+
+#: farmlands/admin.py:10
+msgid "User allowed to see this Farmland"
+msgstr "Usuarios con permisos para ver esta finca"
+
+#: farmlands/admin.py:11 farmlands/models.py:16
+msgid "Users allowed to see this Farmland"
+msgstr "Usuarios con permisos para ver esta finca"
+
+#: farmlands/models.py:12
+msgid "DynamoDB name. i.e.: Valdeojo, etc."
+msgstr "Nombre en DynamoDB: por ejemplo Valdeojo"
+
+#: farmlands/models.py:13 farmlands/models.py:35 farmlands/models.py:88
+msgid "Human readable name"
+msgstr "Nombre para humanos"
+
+#: farmlands/models.py:18
+msgid "Frequency to resample data (in minutes)"
+msgstr "Frecuencia en minutos para separar los datos"
+
+#: farmlands/models.py:19
+msgid "Default temperature for salt content calculation"
+msgstr "Temperatura por defecto para el cálculo del contenido de sales"
+
+#: farmlands/models.py:20
+msgid "Threshold temperature to calculate cold_hours"
+msgstr "Umbral de temperatura para las horas de frío"
+
+#: farmlands/models.py:34
+#, fuzzy
+#| msgid "DynamoDB code. e: 014, 155, 141..."
+msgid "DynamoDB code. e: 014, 155, 141, 16A, 16B.."
+msgstr "Código en Dynamo: 014, 155, 141..."
+
+#: farmlands/models.py:38
+msgid "Is a weather station?"
+msgstr "¿Es una estación agroclimática?"
+
+#: farmlands/models.py:39
+msgid "Is the node operative?"
+msgstr "¿Está operativo el nodo?"
+
+#: farmlands/models.py:93
+msgid "Chart available?"
+msgstr "¿Tiene gráfica?"
+
+#: farmlands/models.py:94
+#, fuzzy
+#| msgid "Chart available?"
+msgid "Table available?"
+msgstr "¿Tiene gráfica?"
+
+#: farmlands/models.py:95
+msgid "RGB Hex color: #RRGGBB"
+msgstr "Color Hexadecimal RGB: #RRGGBB"
+
+#: farmlands/models.py:109
+msgid "DynamoDB Payload sensorID: humidity_0, temperature"
+msgstr "Idenficador sensorID en Dynamo: humidity_0, temperature"
+
+#: farmlands/models.py:111
+msgid "If blank, get SensorType threshold_min"
+msgstr "Si se deja en blanco, obtiene threshold_min del Tipo de Sensor"
+
+#: farmlands/models.py:112
+msgid "If blank, get SensorType threshold_max"
+msgstr "Si se deja en blanco, obtiene threshold_max del Tipo de Sensor"
+
+#: farmlands/models.py:113
+msgid "If the sensor is real or calculated"
+msgstr "Si el sensor es real o calculado"
+
+#: farmlands/tests/response/test_kpis_map_response.py:50
+#: farmlands/tests/test_views.py:1070 farmlands/tests/test_views.py:1252
+#: farmlands/views.py:525 farmlands/views.py:533 farmlands/views.py:782
+msgid "Evapotranspiration"
+msgstr "Evapotranspiración"
+
+#: farmlands/tests/response/test_sensor_comparative_response.py:17
+#: farmlands/tests/response/test_sensor_comparative_response.py:55
+#: farmlands/tests/response/test_sensor_comparative_response.py:106
+#: farmlands/tests/response/test_sensor_comparative_response.py:144
+#: farmlands/views.py:395
+msgid "Range"
+msgstr "Espacio temporal"
+
+#: farmlands/tests/test_views.py:529 farmlands/tests/test_views.py:557
+#: farmlands/views.py:184 farmlands/views.py:190
+msgid "All date interval should be the same (from_date, to_date)"
+msgstr "Todos los intervalos tienen que ser iguales (from_date, to_date)"
+
+#: farmlands/tests/test_views.py:806 farmlands/views.py:352
+msgid "All date interval should have the same length"
+msgstr "Todos los intervalos tienen que durar lo mismo"
+
+#: farmlands/tests/test_views.py:883 farmlands/views.py:412
+msgid "Only 1 node per comparative calling"
+msgstr "Sólo 1 nodo por comparativa"
+
+#: farmlands/tests/test_views.py:918 farmlands/views.py:418
+msgid "There should be the same sensors in each date range / node"
+msgstr "Debe haber los mismo sensores en todos los rangos"
+
+#: farmlands/tests/test_views.py:1103 farmlands/tests/test_views.py:1162
+#: farmlands/tests/test_views.py:1186 farmlands/tests/test_views.py:1351
+#: farmlands/tests/test_views.py:1444 farmlands/views.py:544
+#: farmlands/views.py:609 farmlands/views.py:673
+msgid "Error retrieving KPI"
+msgstr "Error obteniendo KPI"
+
+#: farmlands/tests/test_views.py:1325 farmlands/views.py:588
+#: farmlands/views.py:597
+msgid "Cold Hours"
+msgstr "Horas de frío"
+
+#: farmlands/tests/test_views.py:1328 farmlands/views.py:591
+#: farmlands/views.py:600
+msgid "Hours"
+msgstr "Horas"
+
+#: farmlands/tests/test_views.py:1419 farmlands/views.py:654
+#: farmlands/views.py:662
+msgid "Precipitation"
+msgstr "Pluviometría"
+
+#: farmlands/views.py:172
+msgid "Post body not present"
+msgstr "No hay body en el POST"
+
+#: farmlands/views.py:456
+msgid "Sensor"
+msgstr "Sensor"
+
+#: users/models.py:15
+msgid "Must be a square image"
+msgstr "Debe ser una imagen cuadrada"

@@ -1,0 +1,80 @@
+@use '../base/variables' as *;
+@use '../base/mixins' as *;
+
+// Table component styles
+
+.table {
+  width: 100%;
+  margin-bottom: 1rem;
+  color: $dark-color;
+  background-color: transparent;
+
+  th,
+  td {
+    padding: 0.75rem;
+    vertical-align: top;
+    border-top: 1px solid #dee2e6;
+  }
+
+  thead th {
+    vertical-align: bottom;
+    border-bottom: 2px solid #dee2e6;
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: $dark-color;
+  }
+
+  tbody + tbody {
+    border-top: 2px solid #dee2e6;
+  }
+
+  .table {
+    background-color: #fff;
+  }
+}
+
+// Table variants
+.table-striped {
+  tbody tr:nth-of-type(odd) {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+}
+
+.table-hover {
+  tbody tr {
+    &:hover {
+      color: $dark-color;
+      background-color: rgba(0, 0, 0, 0.075);
+    }
+  }
+}
+
+.table-bordered {
+  border: 1px solid #dee2e6;
+
+  th,
+  td {
+    border: 1px solid #dee2e6;
+  }
+
+  thead th,
+  thead td {
+    border-bottom-width: 2px;
+  }
+}
+
+// Table responsive
+.table-responsive {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+// Table utilities
+.table-sm {
+  th,
+  td {
+    padding: 0.3rem;
+  }
+}

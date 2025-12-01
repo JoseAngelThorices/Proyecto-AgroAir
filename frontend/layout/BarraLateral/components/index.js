@@ -1,0 +1,5 @@
+export { default as SidebarHeader } from './SidebarHeader.vue'
+export { default as SidebarMenu } from './SidebarMenu.vue'
+export { default as SidebarMenuItem } from './SidebarMenuItem.vue'
+export { default as Sidebarwhatsapp } from './Sidebarwhatsapp.vue'
+export { default as SidebarCloseButton } from './SidebarCloseButton.vue'

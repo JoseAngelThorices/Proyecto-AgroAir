@@ -1,0 +1,36 @@
+/* Vista BASE */
+@use '@/assets/styles/base/variables' as *;
+@use '@/assets/styles/base/mixins' as *;
+@use '@/assets/styles/base/reset';
+@use '@/assets/styles/base/typography';
+@use '@/assets/styles/base/base';
+@use '@/assets/styles/base/element';
+@use '@/assets/styles/base/generics';
+
+/* Vista COMPONETS */
+@use '@/assets/styles/components/buttons';
+@use '@/assets/styles/components/cards';
+@use '@/assets/styles/components/forms';
+@use '@/assets/styles/components/tables';
+
+/* Vista LAYOUTS */
+@use '@/assets/styles/layouts/header';
+@use '@/assets/styles/layouts/sidebar';
+@use '@/assets/styles/layouts/footer';
+
+/* Vista THEMES */
+@use '@/assets/styles/themes/light';
+
+/* Vista UTILILES */
+@use '@/assets/styles/utilities/colors';
+@use '@/assets/styles/utilities/spacing';
+@use '@/assets/styles/utilities/responsive';
+@use '@/assets/styles/utilities/utilities';
+
+/* Vista VIEWS */
+@use '@/assets/styles/views/FarmlandSelectionView/index' as *;
+@use '@/assets/styles/views/LoginView/index' as *;
+@use '@/assets/styles/views/FarmlandView/index' as *;
+@use '@/assets/styles/views/PageNoFoundView/index' as *;
+@use '@/assets/styles/views/SensorsView/index' as *;
+@use '@/assets/styles/views/IndicatorsView/index' as *;

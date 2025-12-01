@@ -1,0 +1,42 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+/* === LISTA DE FINCAS (GRID RESPONSIVE) === */
+.farmland-selector {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(295px, 260px));
+  gap: 40px;
+  justify-content: center;
+  justify-items: center;
+  list-style: none;
+  padding: 0;
+  margin: 30px auto 0 auto;
+  max-width: 1300px;
+}
+
+
+/* Móvil: un poco menos de separación si quieres */
+@include media-breakpoint-down(md) {
+  .farmland-selector {
+    gap: 16px;
+    max-width: 100%;
+    padding: 0 8px;
+  }
+}
+
+
+/* === MÓVIL === */
+@include media-breakpoint-down(md) {
+  .farmland-selector {
+    display: block;        /* una card debajo de otra */
+    padding: 0;            /* producción NO usa padding lateral */
+    margin: 0;             /* igual que producción */
+    max-width: 100%;       /* ocupa todo el ancho del móvil */
+  }
+
+  .farmland-item {
+    width: 100%;           /* card ocupa el ancho del móvil */
+    max-width: 100%;       /* sin limites */
+    margin: 12px 0;        /* separación vertical igual que producción */
+  }
+}

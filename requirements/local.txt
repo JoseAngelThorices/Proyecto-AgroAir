@@ -1,0 +1,2 @@
+-r devel.txt
+django-debug-toolbar

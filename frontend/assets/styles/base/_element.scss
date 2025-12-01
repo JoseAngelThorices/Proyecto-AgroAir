@@ -1,0 +1,15 @@
+@use 'sass:math';
+@use 'variables' as *;   // trae $white, $gray-09, $sidebar-padding
+// @use 'mixins' as *;   // solo si realmente usas algún @include aquí
+
+/* Custom Element Plus overrides */
+.el-table {
+  font-size: 13px;
+  background: $white;
+
+  th { padding: math.div($sidebar-padding, 2) 0; }
+  thead { color: $gray-09; }
+}
+
+.el-select-dropdown__item span { margin-right: 30px; }
+.el-alert { align-items: baseline; }

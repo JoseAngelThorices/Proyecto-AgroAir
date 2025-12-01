@@ -1,0 +1,486 @@
+image: ubuntu:22.04
+
+definitions:
+  services:
+    docker:
+      memory: 2048
+  scripts:
+    - &install-dependencies |
+      # Actualizar repositorios e instalar herramientas básicas
+      apt-get update && apt-get install -y \
+        curl \
+        wget \
+        git \
+        rsync \
+        openssh-client \
+        ca-certificates \
+        gnupg \
+        lsb-release
+
+      # ⚡ ACTUALIZADO: Instalar Node.js 20 via NodeSource (requerido por Vite 7 + Vue 3)
+      curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+      apt-get install -y nodejs
+
+      # Verificar instalaciones
+      echo "✅ Verificando herramientas instaladas:"
+      node --version
+      npm --version  
+      git --version
+      rsync --version | head -1
+      ssh -V
+
+      # Verificar que Node >= 20
+      NODE_VERSION=$(node --version | cut -d'v' -f2 | cut -d'.' -f1)
+      if [ "$NODE_VERSION" -lt 20 ]; then
+        echo "❌ Node.js debe ser >= 20 (actual: v$NODE_VERSION)"
+        exit 1
+      fi
+      echo "✅ Node.js v$NODE_VERSION es compatible"
+    - &show-deployment-files |
+      echo "=== ARCHIVOS QUE SE VAN A DESPLEGAR ==="
+      echo ""
+      echo "📁 Archivos Python modificados:"
+      if [ -s backend-files.list ]; then
+        cat backend-files.list | sed 's/^/   /'
+      else
+        echo "   Ninguno"
+      fi
+      echo ""
+      echo "📁 Archivos Frontend modificados:"
+      if [ -s frontend-files.list ]; then
+        cat frontend-files.list | sed 's/^/   /'
+      else
+        echo "   Ninguno"
+      fi
+      echo ""
+      echo "📁 Otros archivos modificados:"
+      git diff --name-only $BITBUCKET_COMMIT~1..$BITBUCKET_COMMIT | grep -v -E '\.(py|js|vue|css|scss|sass|html)$' || echo "   Ninguno"
+      echo ""
+    - &check-backend-changes |
+      # Verificar y listar archivos Python modificados dentro de la carpeta agroair
+      BACKEND_FILES=$(git diff --name-only $BITBUCKET_COMMIT~1..$BITBUCKET_COMMIT | grep -E '\.(py)$' | grep -E '^agroair/' || echo "")
+      if [ -n "$BACKEND_FILES" ]; then
+        echo "✓ Cambios detectados en backend (archivos Python en agroair/)"
+        echo "BACKEND_CHANGES=true" >> deploy-vars.env
+        echo "$BACKEND_FILES" > backend-files.list
+        echo "📄 Archivos backend modificados guardados en backend-files.list"
+      else
+        echo "ℹ No se detectaron cambios en backend"
+        echo "BACKEND_CHANGES=false" >> deploy-vars.env
+        touch backend-files.list  # Crear archivo vacío
+      fi
+    - &check-frontend-changes |
+      # Verificar y listar archivos frontend modificados
+      FRONTEND_FILES=$(git diff --name-only $BITBUCKET_COMMIT~1..$BITBUCKET_COMMIT | grep -E '\.(js|vue|css|scss|sass|html)$' | grep -E '^frontend/' || echo "")
+      if [ -n "$FRONTEND_FILES" ]; then
+        echo "✓ Cambios detectados en frontend"
+        echo "FRONTEND_CHANGES=true" >> deploy-vars.env
+        echo "$FRONTEND_FILES" > frontend-files.list
+        echo "📄 Archivos frontend modificados guardados en frontend-files.list"
+      else
+        echo "ℹ No se detectaron cambios en frontend"
+        echo "FRONTEND_CHANGES=false" >> deploy-vars.env
+        touch frontend-files.list  # Crear archivo vacío
+      fi
+    - &show-deployment-files |
+      echo "=== ARCHIVOS QUE SE VAN A DESPLEGAR ==="
+      echo ""
+      echo "📁 Archivos Python modificados:"
+      git diff --name-only $BITBUCKET_COMMIT~1..$BITBUCKET_COMMIT | grep -E '\.(py)$' | grep -E '^agroair/' || echo "   Ninguno"
+      echo ""
+      echo "📁 Archivos Frontend modificados:"
+      git diff --name-only $BITBUCKET_COMMIT~1..$BITBUCKET_COMMIT | grep -E '\.(js|vue|css|scss|sass|html)$' | grep -E '^frontend/' || echo "   Ninguno"
+      echo ""
+      echo "📁 Otros archivos modificados:"
+      git diff --name-only $BITBUCKET_COMMIT~1..$BITBUCKET_COMMIT | grep -v -E '\.(py|js|vue|css|scss|sass|html)$' || echo "   Ninguno"
+      echo ""
+      echo "=== EXCLUSIONES DE RSYNC ==="
+      echo "Los siguientes archivos/directorios serán EXCLUIDOS del despliegue:"
+      cat .rsync-exclude | grep -v '^#' | grep -v '^$' | sed 's/^/   /'
+      echo ""
+    - &validate-environment |
+      # Validar que las variables de entorno requeridas estén configuradas
+      echo "🔍 Validando variables de entorno..."
+      if [ -z "$DEPLOY_USER" ] || [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_PATH" ]; then
+        echo "❌ Error: Variables de despliegue no configuradas"
+        echo "   DEPLOY_USER: ${DEPLOY_USER:-'NO CONFIGURADO'}"
+        echo "   DEPLOY_HOST: ${DEPLOY_HOST:-'NO CONFIGURADO'}"
+        echo "   DEPLOY_PATH: ${DEPLOY_PATH:-'NO CONFIGURADO'}"
+        exit 1
+      fi
+      echo "✅ Variables de entorno válidas"
+    - &create-smart-backup |
+      # Crear backup inteligente basado en los cambios detectados
+      ssh $DEPLOY_USER@$DEPLOY_HOST "
+        set -e  # Salir inmediatamente si algún comando falla
+        cd $DEPLOY_PATH &&
+        export BACKEND_CHANGES=\"$BACKEND_CHANGES\" &&
+        export FRONTEND_CHANGES=\"$FRONTEND_CHANGES\" &&
+        echo '📦 Creando backup inteligente...' &&
+        
+        # Backup del backend (solo si va a cambiar)
+        if [ \"\$BACKEND_CHANGES\" = \"true\" ]; then
+          echo '📦 Backup de backend...' &&
+          if [ -d agroair-backend-bck ]; then
+            rm -rf agroair-backend-bck
+          fi &&
+          cp -R agroair/ agroair-backend-bck/ &&
+          echo '✓ Backup de backend creado'
+        fi &&
+        
+        # Backup del frontend (solo si va a cambiar)
+        if [ \"$FRONTEND_CHANGES\" = \"true\" ]; then
+          echo '📦 Backup de frontend...' &&
+          if [ -d agroair-static-bck ]; then
+            rm -rf agroair-static-bck
+          fi &&
+          if [ -d agroair/static ]; then
+            cp -R agroair/static/ agroair-static-bck/ &&
+            echo '✓ Backup de frontend creado'
+          else
+            echo '⚠️  No hay static/ anterior para respaldar'
+          fi
+        fi &&
+        
+        echo '✅ Backup inteligente completado'
+      "
+    - &sync-files |
+      # Sincronizar solo archivos modificados en agroair/ y frontend/
+      echo "🔄 Sincronizando archivos modificados..."
+
+      # Crear directorio temporal para archivos a sincronizar
+      mkdir -p sync-temp
+
+      # Copiar archivos backend modificados
+      if [ -s backend-files.list ]; then
+        echo "📦 Copiando archivos backend modificados:"
+        while IFS= read -r file; do
+          if [ -f "$file" ]; then
+            echo "   $file"
+            # Crear directorio padre si no existe
+            mkdir -p "sync-temp/$(dirname "$file")"
+            cp "$file" "sync-temp/$file"
+          fi
+        done < backend-files.list
+      fi
+
+      # Copiar archivos frontend modificados
+      if [ -s frontend-files.list ]; then
+        echo "📦 Copiando archivos frontend modificados:"
+        while IFS= read -r file; do
+          if [ -f "$file" ]; then
+            echo "   $file"
+            # Crear directorio padre si no existe
+            mkdir -p "sync-temp/$(dirname "$file")"
+            cp "$file" "sync-temp/$file"
+          fi
+        done < frontend-files.list
+      fi
+
+      # Sincronizar solo los archivos modificados
+      if [ "$(ls -A sync-temp)" ]; then
+        rsync -avz --relative sync-temp/./ $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/
+        echo "✓ Archivos sincronizados exitosamente"
+      else
+        echo "ℹ️ No hay archivos modificados para sincronizar"
+      fi
+
+      # Limpiar carpeta temporal
+      rm -rf sync-temp
+      echo "🧹 Carpeta temporal limpiada"
+    - &deploy-backend-conditional |
+      # Desplegar backend si hay cambios
+      if [ "$BACKEND_CHANGES" = "true" ]; then
+        echo "🔄 Desplegando backend..."
+        ssh $DEPLOY_USER@$DEPLOY_HOST "
+          set -e  # Salir inmediatamente si algún comando falla
+          cd $DEPLOY_PATH &&
+          echo '🔄 Activando entorno virtual...' &&
+          source venv/bin/activate &&
+          
+          echo '🗄️ Aplicando migraciones de base de datos...' &&
+          venv/bin/python agroair/manage.py makemigrations &&
+          venv/bin/python agroair/manage.py migrate &&
+          
+          echo '🔄 Reiniciando servicio backend...' &&
+          systemctl restart backend.service &&
+          
+          # Esperar un momento para que el servicio se inicie
+          sleep 5 &&
+          
+          echo '✅ Verificando estado del servicio...' &&
+          systemctl status backend.service --no-pager -l
+        "
+      fi
+    - &deploy-frontend-conditional |
+      # Desplegar frontend si hay cambios  
+      if [ "$FRONTEND_CHANGES" = "true" ]; then
+        echo "🔄 Desplegando frontend (Vue 3 + Vite 7)..."
+        ssh $DEPLOY_USER@$DEPLOY_HOST "
+          set -e  # Salir inmediatamente si algún comando falla
+          cd $DEPLOY_PATH &&
+          
+          echo '🔄 Configurando Node.js v20...' &&
+          export NVM_DIR=\"\$HOME/.nvm\" &&
+          [ -s \"\$NVM_DIR/nvm.sh\" ] && \. \"\$NVM_DIR/nvm.sh\" &&
+          nvm use 20 &&
+          
+          # Verificar versión de Node.js
+          NODE_VERSION=\$(node --version | cut -d'v' -f2 | cut -d'.' -f1) &&
+          if [ \"\$NODE_VERSION\" -lt 20 ]; then
+            echo '❌ Node.js debe ser >= 20 (actual: v'\$NODE_VERSION')'
+            echo '⚠️  Ejecuta el script de preparación primero: scripts/prepare_server_vue3.sh'
+            exit 1
+          fi &&
+          echo \"✅ Usando Node \$(node --version)\" &&
+          
+          echo '📦 Limpiando cache de npm...' &&
+          npm cache clean --force &&
+          
+          echo '📦 Instalando dependencias npm (Vue 3 + Vite 7)...' &&
+          rm -rf node_modules package-lock.json &&
+          npm install &&
+          
+          echo '🏗️ Construyendo aplicación frontend con Vite 7...' &&
+          npm run build &&
+          
+          # Verificar que el build fue exitoso ANTES de borrar static
+          if [ ! -d 'dist' ] || [ ! \"\$(ls -A dist)\" ]; then
+            echo '❌ Error: Build de Vite falló o dist/ está vacío'
+            echo '📊 Contenido del directorio:'
+            ls -la
+            exit 1
+          fi &&
+          
+          echo '✅ Build exitoso, verificando webpack-stats.json...' &&
+          if [ ! -f 'webpack-stats.json' ]; then
+            echo '❌ Error: webpack-stats.json no generado'
+            exit 1
+          fi &&
+          cat webpack-stats.json &&
+          
+          echo '📁 Actualizando archivos estáticos...' &&
+          rm -rf agroair/static &&
+          cp -R dist/ agroair/static/ &&
+          
+          # Copiar webpack-stats.json al directorio correcto
+          cp webpack-stats.json agroair/ &&
+          
+          # Verificar que la copia fue exitosa
+          if [ ! -d 'agroair/static' ] || [ ! \"\$(ls -A agroair/static)\" ]; then
+            echo '❌ Error: Copia de static falló'
+            exit 1
+          fi &&
+          
+          echo '📊 Archivos estáticos generados:'
+          ls -lh agroair/static/ &&
+          
+          echo '✅ Frontend Vue 3 desplegado exitosamente'
+        "
+      fi
+    - &run-health-checks |
+      ssh $DEPLOY_USER@$DEPLOY_HOST "
+        set -e  # Salir inmediatamente si algún comando falla
+        echo '🔍 Ejecutando verificaciones de salud...' &&
+        
+        # Verificar que el servicio backend esté corriendo
+        if ! systemctl is-active --quiet backend.service; then
+          echo '❌ Backend service no está activo'
+          echo '📊 Estado del servicio:'
+          systemctl status backend.service --no-pager -l || true  # Permitir que falle
+          exit 1
+        fi
+        echo '✅ Backend service está activo'
+        
+        # Verificar que los archivos estáticos existen (solo si frontend cambió)
+        if [ \"$FRONTEND_CHANGES\" = \"true\" ]; then
+          if [ ! -d '$DEPLOY_PATH/agroair/static' ]; then
+            echo '❌ Archivos estáticos no encontrados'
+            exit 1
+          fi
+          echo '✅ Archivos estáticos encontrados'
+        fi
+        
+        # Verificar endpoint de salud con validación de contenido
+        echo '🔍 Verificando endpoint de salud...'
+        for i in {1..3}; do
+          if response=\$(curl -f -s -m 10 https://agroairplatform.es/api/health/ 2>/dev/null); then
+            if echo \"\$response\" | grep -q \"ok\\|healthy\\|success\" 2>/dev/null; then
+              echo '✅ API responde correctamente con estado saludable'
+              break
+            else
+              echo \"⚠️  API responde pero sin contenido de salud esperado: \$response\"
+              if [ \$i -eq 3 ]; then
+                echo '❌ Endpoint de salud no retorna estado válido después de 3 intentos'
+                echo '📊 Verificando logs del servicio:'
+                journalctl -u backend.service --no-pager -n 20 || true
+                exit 1
+              fi
+            fi
+          elif [ \$i -eq 3 ]; then
+            echo '⚠️  API no responde en /api/health/ después de 3 intentos'
+            echo '📊 Verificando logs del servicio:'
+            journalctl -u backend.service --no-pager -n 20 || true  # Permitir que falle
+            exit 1
+          else
+            echo \"⏳ Intento \$i/3 falló, reintentando en 5 segundos...\"
+            sleep 5
+          fi
+        done
+        
+        echo '✅ Verificaciones completadas'
+      "
+    - &rollback-deployment |
+      ssh $DEPLOY_USER@$DEPLOY_HOST "
+        set -e  # Salir inmediatamente si algún comando falla
+        cd $DEPLOY_PATH &&
+        export BACKEND_CHANGES=\"$BACKEND_CHANGES\" &&
+        export FRONTEND_CHANGES=\"$FRONTEND_CHANGES\" &&
+        echo '🔄 Iniciando rollback inteligente...' &&
+        
+        # Rollback del backend si existe backup y había cambios
+        if [ -d agroair-backend-bck ] && [ \"\$BACKEND_CHANGES\" = \"true\" ]; then
+          echo '📦 Restaurando backend desde backup...' &&
+          rm -rf agroair &&
+          mv agroair-backend-bck agroair &&
+          echo '✓ Backend restaurado'
+        fi &&
+        
+        # Rollback del frontend si existe backup y había cambios
+        if [ -d agroair-static-bck ] && [ \"\$FRONTEND_CHANGES\" = \"true\" ]; then
+          echo '📦 Restaurando frontend desde backup...' &&
+          rm -rf agroair/static &&
+          mv agroair-static-bck agroair/static &&
+          echo '✓ Frontend restaurado'
+        fi &&
+        
+        echo '🔄 Reiniciando servicios...' &&
+        systemctl restart backend.service &&
+        sleep 5 &&
+        
+        if ! systemctl is-active --quiet backend.service; then
+          echo '❌ Error en rollback - revisar manualmente'
+          echo '📊 Estado del servicio:'
+          systemctl status backend.service --no-pager -l || true  # Permitir que falle
+          exit 1
+        fi
+        echo '✅ Rollback completado exitosamente'
+      "
+
+pipelines:
+  branches:
+    develop-palos:
+      - step:
+          name: "🔍 Análisis de cambios y preparación"
+          script:
+            - apt-get update && apt-get install -y git
+            - *check-backend-changes
+            - *check-frontend-changes
+            - *show-deployment-files
+            - cat deploy-vars.env
+          artifacts:
+            - deploy-vars.env
+            - backend-files.list
+            - frontend-files.list
+
+      - step:
+          name: "🚀 Despliegue en Producción"
+          deployment: production
+          trigger: manual
+          script:
+            - *install-dependencies
+            - |
+              # Validar y cargar variables de entorno
+              if [ -f "deploy-vars.env" ]; then
+                echo "✅ Archivo deploy-vars.env encontrado, cargando variables..."
+                source deploy-vars.env
+                echo "Variables cargadas: BACKEND_CHANGES=$BACKEND_CHANGES, FRONTEND_CHANGES=$FRONTEND_CHANGES"
+              else
+                echo "⚠️  Archivo deploy-vars.env no encontrado, usando valores por defecto..."
+                export BACKEND_CHANGES=true
+                export FRONTEND_CHANGES=true
+                echo "Variables por defecto: BACKEND_CHANGES=true, FRONTEND_CHANGES=true"
+              fi
+            - *validate-environment
+            - *create-smart-backup
+            - *sync-files
+            - *deploy-backend-conditional
+            - *deploy-frontend-conditional
+            - *run-health-checks
+          after-script:
+            - |
+              # Ejecutar rollback automático solo si el despliegue falló
+              if [ $BITBUCKET_EXIT_CODE -ne 0 ]; then
+                echo "💥 Despliegue falló, ejecutando rollback automático..."
+                
+                # Validar y cargar variables de entorno para rollback
+                if [ -f "deploy-vars.env" ]; then
+                  echo "✅ Cargando variables desde deploy-vars.env..."
+                  source deploy-vars.env
+                else
+                  echo "⚠️  deploy-vars.env no encontrado, usando valores por defecto para rollback..."
+                  export BACKEND_CHANGES=true
+                  export FRONTEND_CHANGES=true
+                fi
+                
+                # Ejecutar el rollback inteligente inline
+                ssh $DEPLOY_USER@$DEPLOY_HOST "
+                  set -e  # Salir inmediatamente si algún comando falla
+                  cd $DEPLOY_PATH &&
+                  export BACKEND_CHANGES=\"$BACKEND_CHANGES\" &&
+                  export FRONTEND_CHANGES=\"$FRONTEND_CHANGES\" &&
+                  echo '🔄 Iniciando rollback inteligente...' &&
+                  
+                  # Rollback del backend si existe backup y había cambios
+                  if [ -d agroair-backend-bck ] && [ \"\$BACKEND_CHANGES\" = \"true\" ]; then
+                    echo '📦 Restaurando backend desde backup...' &&
+                    rm -rf agroair &&
+                    mv agroair-backend-bck agroair &&
+                    echo '✓ Backend restaurado'
+                  fi &&
+                  
+                  # Rollback del frontend si existe backup y había cambios
+                  if [ -d agroair-static-bck ] && [ \"\$FRONTEND_CHANGES\" = \"true\" ]; then
+                    echo '📦 Restaurando frontend desde backup...' &&
+                    rm -rf agroair/static &&
+                    mv agroair-static-bck agroair/static &&
+                    echo '✓ Frontend restaurado'
+                  fi &&
+                  
+                  echo '🔄 Reiniciando servicios...' &&
+                  systemctl restart backend.service &&
+                  sleep 5 &&
+                  
+                  if ! systemctl is-active --quiet backend.service; then
+                    echo '❌ Error en rollback - revisar manualmente'
+                    echo '📊 Estado del servicio:'
+                    systemctl status backend.service --no-pager -l || true  # Permitir que falle
+                    exit 1
+                  fi
+                  echo '✅ Rollback completado exitosamente'
+                "
+              else
+                echo "✅ Despliegue completado exitosamente - No se requiere rollback"
+              fi
+
+  custom:
+    manual-rollback:
+      - step:
+          name: "🔄 Rollback Manual"
+          deployment: production
+          trigger: manual
+          script:
+            - *install-dependencies
+            - |
+              # Validar y establecer variables por defecto para rollback manual
+              if [ -f "deploy-vars.env" ]; then
+                echo "✅ Cargando variables desde deploy-vars.env..."
+                source deploy-vars.env
+                echo "Variables cargadas: BACKEND_CHANGES=$BACKEND_CHANGES, FRONTEND_CHANGES=$FRONTEND_CHANGES"
+              else
+                echo "⚠️  deploy-vars.env no encontrado, asumiendo rollback completo..."
+                export BACKEND_CHANGES=true
+                export FRONTEND_CHANGES=true
+                echo "Variables por defecto: BACKEND_CHANGES=true, FRONTEND_CHANGES=true"
+              fi
+            - *rollback-deployment

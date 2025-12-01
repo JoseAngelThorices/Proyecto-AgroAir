@@ -1,0 +1,91 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+
+/* Títulos / textos */
+.improved-ratio-title {
+  font-weight: 700; font-size: 1.25em; margin-bottom: 15px; color: #1e40af; letter-spacing: .02em; text-align: left; font-family: inherit;
+  @media (min-width: 768px) { font-size: 1.3em; }
+}
+.highlight {
+  color: #1e293b; background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  border-radius: 6px; padding: 2px 8px; font-weight: 600;
+}
+
+/* Tarjeta contenedora de gráficos */
+.charts-placeholder {
+  flex: 1 1 auto; background: linear-gradient(145deg, #fff 0%, #f8fafc 100%);
+  border-radius: 16px; margin-top: 12px; min-height: auto; height: auto;
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  color: #334155; font-size: 1.08em; box-shadow: 0 8px 25px rgba(0,0,0,.1), 0 4px 10px rgba(0,0,0,.05);
+  padding: 15px; border: 1px solid #e2e8f0; overflow: visible;
+
+  @media (max-width: 767px) {
+    min-height: auto; height: auto; flex-grow: 1; border-radius: 12px; overflow: visible; margin-bottom: 15px;
+  }
+}
+
+/* Gauges y secciones de ayer/hoy/semanas */
+.gauge-container, .ayer-container, .hoy-container {
+  display: flex; flex-direction: column; gap: 20px; margin-top: 20px; flex: 1;
+}
+.gauge-item {
+  display: flex; align-items: center; border-radius: 12px; 
+  box-shadow: 0 2px 8px rgba(0,0,0,.08); min-height: 160px; justify-content: flex-start;
+}
+.gauge-title { font-size: 1.1em; font-weight: 600; color: #1976d2; margin-bottom: 12px; text-align: center; letter-spacing: .02em; }
+.main-hydroponic-title { margin-top: 10px; font-size: 1.3em; font-weight: 700; text-align: center; margin-bottom: 5px; }
+.semanas-title { margin-top: 20px; }
+.ayer-subtitle, .hoy-subtitle, .semanas-subtitle { margin-top: 20px; font-size: .9em; font-weight: 500; opacity: .8; margin-bottom: 0; }
+
+/* Chart containers - SOLO para FarmlandView (dentro de .charts-placeholder) */
+.charts-placeholder .chart-container { width: 100% !important; display: block !important; flex: 1;  background: linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%);}
+.charts-placeholder .chart-container canvas { display: block !important; max-width: 100% !important; height: auto !important; background: linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%);}
+.charts-placeholder .chart-container > div { height: 1px !important; }
+.charts-placeholder .chart-container > div { height: clamp(80px, 14vw, 120px); }
+
+@media (min-width: 576px) {
+  .gauge-container { flex-direction: row; justify-content: space-between; gap: 16px; }
+  .gauge-item { flex: 1 1 0%; margin: 0; }
+  .gauge-title { font-size: 1.15em; }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .gauge-container, .ayer-container, .hoy-container { flex-direction: column !important; gap: 12px !important; }
+  .gauge-item { padding: 12px 1px 2px 1px !important; min-height: 160px !important; }
+  .charts-placeholder .chart-container { min-height: 120px !important; padding-bottom: 1px !important; }
+  .charts-placeholder .chart-container > div { height: 90px !important; }
+  .ratio-title, .improved-ratio-title, .gauge-title { font-size: 1rem !important; margin-bottom: 6px !important; }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+  .gauge-container, .ayer-container, .hoy-container { flex-direction: column !important; }
+}
+
+/*******************************
+ *  SOLO PARA LA PÁGINA ZONAS
+ *******************************/
+.map-page .gauge-container {
+  margin-top: 32px !important;   /* evita que se monten sobre el mapa */
+}
+
+/* ===== MÓVIL ===== */
+@media (max-width: 767px) {
+  .map-page .gauge-container {
+    margin-top: 25px !important;  /* sube más en móviles */
+  }
+}
+
+/* ===== TABLET ===== */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .map-page .gauge-container {
+    margin-top: 20px !important;
+  }
+}
+
+/* ===== ESCRITORIO ===== */
+@media (min-width: 1200px) {
+  .map-page .gauge-container {
+    margin-top: 20px !important;
+  }
+}

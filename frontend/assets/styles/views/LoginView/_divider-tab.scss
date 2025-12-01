@@ -1,0 +1,15 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+/* ===== ACCESIBILIDAD ===== */
+@media (prefers-reduced-motion: reduce){
+  .btn, .toggle-pass, .form-control{ transition:none !important; }
+}
+
+.btn.btn-primary:focus-visible,
+.toggle-pass:focus-visible,
+.form-control:focus-visible{
+  outline:none;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 6px color-mix(in srgb, var(--aa-red) 55%, transparent);
+  border-color: color-mix(in srgb, var(--aa-red) 45%, #fff);
+}

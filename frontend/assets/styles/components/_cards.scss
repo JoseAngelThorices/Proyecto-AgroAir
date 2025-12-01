@@ -1,0 +1,93 @@
+@use '../base/variables' as *;
+@use '../base/mixins' as *;
+
+// Card component styles
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  word-wrap: break-word;
+  background-color: #fff;
+  background-clip: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.125);
+  border-radius: $border-radius;
+  box-shadow: $box-shadow;
+
+  > .card-body {
+    flex: 1 1 auto;
+    padding: 1rem;
+  }
+
+  > .card-header {
+    padding: 0.5rem 1rem;
+    margin-bottom: 0;
+    background-color: rgba(0, 0, 0, 0.03);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+
+    &:first-child {
+      border-radius: calc(#{$border-radius} - 1px) calc(#{$border-radius} - 1px) 0 0;
+    }
+  }
+
+  > .card-footer {
+    padding: 0.5rem 1rem;
+    background-color: rgba(0, 0, 0, 0.03);
+    border-top: 1px solid rgba(0, 0, 0, 0.125);
+
+    &:last-child {
+      border-radius: 0 0 calc(#{$border-radius} - 1px) calc(#{$border-radius} - 1px);
+    }
+  }
+}
+
+// Card titles
+.card-title {
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.card-subtitle {
+  margin-top: -0.25rem;
+  margin-bottom: 0;
+  font-size: 0.875rem;
+  color: $secondary-color;
+}
+
+// Card text
+.card-text {
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// Card links
+.card-link {
+  &:hover {
+    text-decoration: none;
+  }
+
+  + .card-link {
+    margin-left: 1rem;
+  }
+}
+
+// Card images
+.card-img {
+  width: 100%;
+  border-radius: calc(#{$border-radius} - 1px);
+}
+
+.card-img-top {
+  width: 100%;
+  border-top-left-radius: calc(#{$border-radius} - 1px);
+  border-top-right-radius: calc(#{$border-radius} - 1px);
+}
+
+.card-img-bottom {
+  width: 100%;
+  border-bottom-right-radius: calc(#{$border-radius} - 1px);
+  border-bottom-left-radius: calc(#{$border-radius} - 1px);
+}

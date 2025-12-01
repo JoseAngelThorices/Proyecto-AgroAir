@@ -1,0 +1,116 @@
+@use '../../base/variables' as *;
+@use '../../base/mixins' as *;
+
+/* ===== Estados hover de tabla ===== */
+.table-area :deep(.el-table tbody tr:hover > td) {
+  background: #fafafa !important;
+}
+
+.table-area :deep(.el-table--enable-row-hover .el-table__body tr:hover > td) {
+  background: #fafafa !important;
+}
+
+/* Hover filas móviles */
+.mobile-row:hover {
+  background: #fafafa;
+}
+
+/* ===== Estados de carga / sin datos ===== */
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 16px;
+  margin: 20px 0;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e2e8f0;
+}
+
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.spinner {
+  border: 5px solid #e2e8f0;
+  border-top: 5px solid #2563eb;
+  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  animation: spin 1s linear infinite;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+}
+
+.loading-text {
+  color: #2563eb;
+  font-size: 1.2em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.no-data-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 16px;
+  margin: 20px 0;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e2e8f0;
+}
+
+.no-data-content {
+  text-align: center;
+  max-width: 500px;
+  padding: 48px 24px;
+}
+
+.no-data-icon {
+  font-size: 80px;
+  margin-bottom: 24px;
+  opacity: 0.7;
+}
+
+.no-data-text h3 {
+  color: #334155;
+  margin: 0 0 16px 0;
+  font-size: 1.6em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.no-data-text p {
+  color: #64748b;
+  margin: 0;
+  font-size: 1.1em;
+  line-height: 1.6;
+}
+
+/* Contenido de indicators con fade-in */
+.indicators-content > * {
+  animation: contentFadeIn 0.4s ease-out;
+}
+
+/* Preferencias de accesibilidad: reducir movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .nav-button button,
+  .info-modal,
+  .modal-content,
+  .indicators-content > * {
+    animation: none;
+    transition: none;
+  }
+
+  .nav-button button:hover,
+  .nav-button button.active {
+    transform: none;
+  }
+}
+
